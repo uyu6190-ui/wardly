@@ -6,7 +6,8 @@ import "./index.css";
 if (!window.storage) {
   window.storage = {
     async get(key) {
-      return window.localStorage.getItem(key);
+      const value = window.localStorage.getItem(key);
+      return value == null ? null : { value };
     },
     async set(key, value) {
       window.localStorage.setItem(key, value);
