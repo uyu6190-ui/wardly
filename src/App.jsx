@@ -565,7 +565,7 @@ function ExportSheet({ notes, appts, onClose, onSave }) {
               ))}
             </div>
             <div style={{color:SUB,fontSize:12,marginBottom:10}}>下のテキストをコピーして、好きなAIに貼り付けてください。整理・受診用の要約が返ってきます。その文章は「プリントを保存」タブに貼って保存できます。</div>
-            <textarea className="inp" readOnly rows={12} value={text} style={{fontSize:11,fontFamily:"ui-monospace,Menlo,monospace",lineHeight:1.5}} onFocus={e=>e.target.select()}/>
+            <textarea className="inp" readOnly rows={12} value={text} style={{fontSize:11,lineHeight:1.5}} onFocus={e=>e.target.select()}/>
             <button className="solid wide" style={{marginTop:12}} onClick={doCopy}>{copied?"コピーしました":"コピーする"}</button>
           </>
         ) : (
@@ -965,7 +965,7 @@ const S = {
 };
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Hina+Mincho&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
 @font-face{font-family:'AppFont';src:local('Hiragino Sans'),local('Noto Sans CJK JP'),local('Noto Sans JP');unicode-range:U+3000-30FF,U+4E00-9FFF,U+FF00-FFEF,U+0020-007E;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 body{margin:0;font-family:'AppFont','Hiragino Sans','Noto Sans JP',sans-serif;letter-spacing:.02em;background:${BG};}
@@ -1015,7 +1015,7 @@ input,textarea,button,select{font-family:inherit;letter-spacing:.02em;}
 
 /* list / timeline */
 .dayPage{margin-bottom:38px;}
-.dayPageHead{font-family:'Hina Mincho',serif;font-size:18px;color:${INK};margin:0 2px 16px;padding-bottom:11px;border-bottom:1px solid ${LINE};letter-spacing:.05em;}
+.dayPageHead{font-size:18px;color:${INK};margin:0 2px 16px;padding-bottom:11px;border-bottom:1px solid ${LINE};letter-spacing:.05em;}
 .dayThread{}
 .threadRow{position:relative;}
 .threadLine{position:absolute;left:31px;top:-6px;height:14px;width:1.5px;background:${LINE};}
