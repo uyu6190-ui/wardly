@@ -177,15 +177,13 @@ function Home({ notes, prints, onNormal, onUnwell, onNav, onOpen }) {
         <button className="iconBtn" onClick={()=>onNav("settings")} aria-label="設定">{IconGear}</button>
       </div>
 
-      <div style={{flex:"0 0 auto",textAlign:"center",paddingTop:"17vh"}}>
+      <div style={{textAlign:"center",paddingTop:"clamp(72px, 12vh, 150px)"}}>
         <img src={GHOST_URI} alt="" style={{width:58,height:"auto",display:"block",margin:"0 auto 18px"}}/>
         <div className="logoType">ghostnote</div>
         <div style={{color:SUB,fontSize:13,marginTop:14,letterSpacing:".08em"}}>じぶんの身体を、そっと記録</div>
       </div>
 
-      <div style={{flex:1}}/>
-
-      <div style={{width:"100%",maxWidth:440,margin:"0 auto"}}>
+      <div style={{width:"100%",maxWidth:440,margin:"clamp(96px, 18vh, 240px) auto 0"}}>
         <button className="bigBtn primary" onClick={onNormal}>
           <span style={{fontSize:17}}>いつもの記録</span>
           <span className="bigSub">毎日のしるし</span>
@@ -204,7 +202,7 @@ function Home({ notes, prints, onNormal, onUnwell, onNav, onOpen }) {
         </div>
       </div>
 
-      <div style={{flex:"0 0 auto",width:"100%",maxWidth:440,margin:"22px auto 0"}}>
+      <div style={{width:"100%",maxWidth:440,margin:"clamp(42px, 7vh, 76px) auto 0"}}>
         {recent.length>0 && <div className="eyebrow" style={{marginBottom:8,paddingLeft:2}}>さいきんの記録</div>}
         {recent.map(n=>(
           <button key={n.id} className="noteMini" onClick={()=>onOpen(n.id)}>
