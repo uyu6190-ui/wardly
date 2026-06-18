@@ -37,6 +37,13 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayStr=()=>ymd(new Date());
 const DOW=["日","月","火","水","木","金","土"];
+function localDateKey(iso){ return ymd(new Date(iso)); }
+function withLocalDate(iso,dateStr){
+  const [y,m,d]=(dateStr||"").split("-").map(Number);
+  if(!y||!m||!d)return iso;
+  const base=new Date(iso||Date.now());
+  return new Date(y,m-1,d,base.getHours(),base.getMinutes(),base.getSeconds(),base.getMilliseconds()).toISOString();
+}
 function fmtDateTime(iso){ const d=new Date(iso); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function fmtNice(s){ const [y,m,d]=s.split("-").map(Number); return `${y}.${pad(m)}.${pad(d)}（${DOW[new Date(y,m-1,d).getDay()]}）`; }
 function fmtDay(iso){ const d=new Date(iso); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${DOW[d.getDay()]}）`; }
@@ -120,7 +127,7 @@ export default function App() {
 
   const startNormal=()=>{
     const today=todayStr();
-    const existing=notes.find(n=>n.type==="normal" && n.createdAt.slice(0,10)===today);
+    const existing=notes.find(n=>n.type==="normal" && localDateKey(n.createdAt)===today);
     if(existing){ setCurId(existing.id); }
     else { const n=blankNote("normal"); setNotes(ns=>[n,...ns]); setCurId(n.id); }
     setView("normal");
@@ -230,13 +237,13 @@ function NormalEntry({ note, settings, onChange, onDone, onDelete }) {
     <div style={S.entry}>
       <TopBar onBack={onDone} onDelete={onDelete} label="いつもの記録"/>
       <div style={{textAlign:"center",margin:"10px 0 34px"}}>
-        <div style={{color:SUB,fontSize:13}}>{fmtDay(note.createdAt)}</div>
+        <DateEdit value={note.createdAt} onChange={date=>onChange({createdAt:withLocalDate(note.createdAt,date)})}/>
       </div>
 
       {/* heart */}
       <div style={{textAlign:"center",marginBottom:8}}>
         <HeartImg size={40} tint={INK}/>
-        <div style={{fontSize:46,fontWeight:300,letterSpacing:".02em",marginTop:6}}>{heart.toFixed(1)}</div>
+        <AnimatedHeartNumber value={heart}/>
         <div style={{fontSize:13,color:SUB}}>{heartLabel(heart)}</div>
         <div style={{fontSize:11,color:FAINT,marginTop:1}}>{heartLabelJa(heart)}</div>
         {note.heart==null && <div style={{fontSize:11,color:FAINT,marginTop:4}}>スライドして今日の調子を記録</div>}
@@ -274,7 +281,7 @@ function UnwellEntry({ note, settings, onChange, onDone, onDelete }) {
     <div style={S.entry}>
       <TopBar onBack={onDone} onDelete={onDelete} label="ぐあいがわるい"/>
       <div style={{textAlign:"center",margin:"10px 0 30px"}}>
-        <div style={{color:SUB,fontSize:13}}>{fmtDay(note.createdAt)} {pad(new Date(note.createdAt).getHours())}:{pad(new Date(note.createdAt).getMinutes())}</div>
+        <DateEdit value={note.createdAt} showTime onChange={date=>onChange({createdAt:withLocalDate(note.createdAt,date)})}/>
       </div>
 
       <input className="titleBig" value={note.title||""} onChange={e=>onChange({title:e.target.value})} placeholder="タイトル（任意）"/>
@@ -291,7 +298,7 @@ function UnwellEntry({ note, settings, onChange, onDone, onDelete }) {
           <Block label="つらさ（任意）">
             <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:6}}>
               <HeartImg size={26} tint={INK}/>
-              <span style={{fontSize:22}}>{heart.toFixed(1)}</span>
+              <AnimatedHeartNumber value={heart} compact/>
               <span style={{fontSize:12,color:SUB}}>{heartLabel(heart)}</span>
               <span style={{fontSize:11,color:FAINT}}>{heartLabelJa(heart)}</span>
               {note.heart!=null && <button className="clearBtn" onClick={()=>onChange({heart:null})}>クリア</button>}
@@ -321,6 +328,24 @@ function TopBar({ onBack, onDelete, label }) {
       <div style={{fontSize:13,letterSpacing:".1em",color:SUB}}>{label}</div>
       <button className="iconBtn" onClick={onDelete} aria-label="削除">{IconTrash}</button>
     </div>
+  );
+}
+function DateEdit({ value, showTime=false, onChange }) {
+  const d=new Date(value);
+  return (
+    <label className="dateEdit">
+      <span>記録日</span>
+      <input type="date" value={localDateKey(value)} onChange={e=>onChange(e.target.value)} aria-label="記録日"/>
+      {showTime && <em>{pad(d.getHours())}:{pad(d.getMinutes())}</em>}
+    </label>
+  );
+}
+function AnimatedHeartNumber({ value, compact=false }) {
+  const text=value.toFixed(1);
+  return (
+    <span className={compact?"heartNumber compact":"heartNumber"}>
+      <span key={text} className="heartNumberSpin">{text}</span>
+    </span>
   );
 }
 function Block({ label, children }) {
@@ -394,7 +419,7 @@ function NoteList({ notes, onOpen, onClose, onDelete, showIcon, userIcon }) {
   },[notes,q]);
   // group by day (newest day first)
   const days=useMemo(()=>{
-    const map={}; filtered.forEach(n=>{const d=n.createdAt.slice(0,10);(map[d]||=[]).push(n);});
+    const map={}; filtered.forEach(n=>{const d=localDateKey(n.createdAt);(map[d]||=[]).push(n);});
     return Object.keys(map).sort().reverse().map(date=>({date,items:map[date]}));
   },[filtered]);
 
@@ -429,7 +454,7 @@ function Calendar({ notes, appts, setAppts, prints, setPrints, onOpen, onClose, 
   const [apptForm,setApptForm]=useState(false);
   const [exportOpen,setExportOpen]=useState(false);
   const [printsOpen,setPrintsOpen]=useState(false);
-  const byDate=useMemo(()=>{const map={};notes.forEach(n=>{const d=n.createdAt.slice(0,10);(map[d]||=[]).push(n);});return map;},[notes]);
+  const byDate=useMemo(()=>{const map={};notes.forEach(n=>{const d=localDateKey(n.createdAt);(map[d]||=[]).push(n);});return map;},[notes]);
   const apByDate=useMemo(()=>{const map={};appts.forEach(a=>{(map[a.date]||=[]).push(a);});return map;},[appts]);
   const startDow=new Date(cur.y,cur.m,1).getDay();
   const days=new Date(cur.y,cur.m+1,0).getDate();
@@ -637,7 +662,7 @@ function PrintViewer({ prints, setPrints, onClose }) {
    ============================================================ */
 function Stats({ notes, onClose }) {
   const [grain,setGrain]=useState("day");
-  const recs=notes.filter(n=>n.heart!=null).map(n=>({date:n.createdAt.slice(0,10),heart:n.heart,type:n.type}));
+  const recs=notes.filter(n=>n.heart!=null).map(n=>({date:localDateKey(n.createdAt),heart:n.heart,type:n.type}));
   const data=useMemo(()=>buildSeries(recs,grain),[notes,grain]);
   const avg=recs.length?recs.reduce((s,r)=>s+r.heart,0)/recs.length:null;
   const unwell=notes.filter(n=>n.type==="unwell").length;
@@ -908,7 +933,7 @@ function DayBlock({ day }) {
   );
 }
 function groupByDate(notes) {
-  const map={};notes.forEach(n=>{const d=n.createdAt.slice(0,10);(map[d]||=[]).push(n);});
+  const map={};notes.forEach(n=>{const d=localDateKey(n.createdAt);(map[d]||=[]).push(n);});
   return Object.keys(map).sort().map(date=>({date,items:map[date].slice().sort((a,b)=>a.createdAt<b.createdAt?-1:1)}));
 }
 function buildSeries(recs, grain) {
@@ -929,7 +954,7 @@ function buildSeries(recs, grain) {
 function buildExport(notes, appts, range) {
   let list=[...notes].sort((a,b)=>a.createdAt<b.createdAt?-1:1); let label="全期間";
   if(range!=="all"){const cut=new Date();cut.setDate(cut.getDate()-Number(range));list=list.filter(n=>new Date(n.createdAt)>=cut);label=`過去${range}日`;}
-  if(list.length){const f=list[0].createdAt.slice(0,10),l=list[list.length-1].createdAt.slice(0,10);label=`${f} 〜 ${l}`;}
+  if(list.length){const f=localDateKey(list[0].createdAt),l=localDateKey(list[list.length-1].createdAt);label=`${f} 〜 ${l}`;}
   const lines=[AI_PROMPT,""];
   list.forEach(n=>{
     const tag=n.type==="unwell"?"［不調］":"［いつもの］";
@@ -992,6 +1017,15 @@ input,textarea,button,select{font-family:inherit;letter-spacing:.02em;}
 .miniDot{width:8px;height:8px;border-radius:5px;flex-shrink:0;}
 
 /* entry fields */
+.dateEdit{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1px solid ${LINE};border-radius:999px;padding:8px 12px;color:${SUB};font-size:12px;}
+.dateEdit input{border:none;background:transparent;color:${INK};font-size:13px;outline:none;width:126px;padding:0;}
+.dateEdit input::-webkit-calendar-picker-indicator{opacity:.62;cursor:pointer;}
+.dateEdit em{font-style:normal;color:${FAINT};font-size:12px;border-left:1px solid ${LINE};padding-left:8px;}
+.heartNumber{display:inline-flex;justify-content:center;align-items:center;min-width:126px;height:58px;margin-top:6px;font-size:46px;font-weight:300;letter-spacing:.02em;line-height:1;perspective:240px;overflow:hidden;font-variant-numeric:tabular-nums;}
+.heartNumber.compact{min-width:46px;height:27px;margin-top:0;font-size:22px;}
+.heartNumberSpin{display:inline-block;animation:heartNumberRoll .32s cubic-bezier(.18,.8,.22,1);transform-origin:50% 55%;will-change:transform,opacity;}
+@keyframes heartNumberRoll{0%{opacity:.25;transform:rotateX(-88deg) translateY(8px);}62%{opacity:1;transform:rotateX(12deg) translateY(0);}100%{opacity:1;transform:rotateX(0deg) translateY(0);}}
+@media (prefers-reduced-motion:reduce){.heartNumberSpin{animation:none;}}
 .range{width:100%;margin:6px 0;height:6px;accent-color:${INK};}
 .noteArea{width:100%;border:1px solid ${LINE};border-radius:18px;background:#fff;padding:16px 17px;font-size:15px;line-height:1.75;color:${INK};outline:none;resize:none;}
 .noteArea:focus{border-color:${INK};}
