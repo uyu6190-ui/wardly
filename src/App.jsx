@@ -782,7 +782,10 @@ function Settings({ settings, setSettings, notes, appts, prints, showIcon, setSh
       </div>
       <p style={{textAlign:"center",fontSize:13,lineHeight:1.9,margin:"0 0 6px"}}>お使いくださりありがとうございます！</p>
       <p style={{textAlign:"center",fontSize:12,color:SUB,lineHeight:1.8,margin:"0 0 10px"}}>病気・通院・頭や身体と戦うあなたをサポートします</p>
-      <p style={{textAlign:"center",fontSize:12,color:SUB,lineHeight:1.8,margin:"0 0 26px"}}>ご意見ご要望があれば教えてくださると本当にうれしいです</p>
+      <p style={{textAlign:"center",fontSize:12,color:SUB,lineHeight:1.8,margin:"0 0 12px"}}>ご意見ご要望があれば教えてくださると本当にうれしいです</p>
+      <p style={{textAlign:"center",fontSize:10.5,color:FAINT,lineHeight:1.8,margin:"0 0 26px"}}>
+        このアプリは医療判断には使わず、必要に応じて医師に相談してください。ここで作成した病院メモは、受診時の提出やセカンドオピニオンにも活用できます。
+      </p>
 
       <div style={S.divider}/>
       <div className="eyebrow" style={{marginBottom:12}}>毎日の通知</div>
